@@ -25,8 +25,7 @@
   },
   "homepage": "https://github.com/CodeF0x/sarcasm#readme",
   "dependencies": {
-    "express": "^4.20.0",
-    "telegraf": "^3.36.0",
+    "telegraf": "^4.16.3",
     "uuid": "^14.0.0"
   }
 }
