@@ -32,8 +32,8 @@ const { Telegraf } = require('telegraf');
     ctx.reply(sarcasm);
   });
 
-  bot.on('inline_query', ({ inlineQuery, answerInlineQuery }) => {
-    const sarcasmString = makeSarcasm(inlineQuery.query);
+  bot.on('inline_query', ctx => {
+    const sarcasmString = makeSarcasm(ctx.inlineQuery.query);
 
     if (!sarcasmString) {
       return;
@@ -48,7 +48,7 @@ const { Telegraf } = require('telegraf');
       }
     };
 
-    return answerInlineQuery([option]);
+    return ctx.answerInlineQuery([option]);
   });
 
   bot.on('chosen_inline_result', ({ chosenInlineResult }) => {
@@ -67,6 +67,11 @@ const { Telegraf } = require('telegraf');
     }
     return sarcasm.join('');
   }
+
+  // Keep long polling alive when a single update handler throws. Without this,
+  // telegraf v4 rejects handleUpdate, the polling loop stops, and the launch
+  // retry below only kicks in after 5 s.
+  bot.catch(err => console.error('Error while processing update.', err));
 
   // In telegraf v4, errors like 401/409 during long polling reject bot.launch()
   // instead of being logged internally like in v3. Catch, log, and retry so a
